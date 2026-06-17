@@ -3,7 +3,7 @@
 import { usePrivy } from '@privy-io/react-auth'
 import { Button } from 'frosted-ui'
 import { LogOut, Wallet } from 'lucide-react'
-import { truncateAddress } from '@/lib/utils'
+import { WalletPreviewPopover } from '@/components/wallet/wallet-preview-popover'
 import { cn } from '@/lib/utils'
 
 type WalletConnectButtonProps = {
@@ -53,15 +53,7 @@ export const WalletConnectButton = ({ className }: WalletConnectButtonProps) => 
 
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <Button
-        variant="surface"
-        size="2"
-        className="gap-2 font-mono"
-        aria-label={`Connected wallet ${walletAddress}`}
-      >
-        <Wallet className="size-4 text-cyan-400" aria-hidden />
-        {truncateAddress(walletAddress)}
-      </Button>
+      <WalletPreviewPopover address={walletAddress} />
       <Button
         variant="ghost"
         size="2"

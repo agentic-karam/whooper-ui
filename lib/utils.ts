@@ -11,6 +11,15 @@ export const truncateAddress = (address: string, chars = 4) => {
 export const formatUsd = (amount: number, symbol = 'USDC') =>
   `${amount.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${symbol}`
 
+export const formatTokenAmount = (value: string, maxDecimals = 4): string => {
+  const num = Number(value)
+  if (!Number.isFinite(num)) return '0'
+  return num.toLocaleString(undefined, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: maxDecimals,
+  })
+}
+
 export const getBaseScanTxUrl = (hash: string) => `https://basescan.org/tx/${hash}`
 
 export const getBaseScanAddressUrl = (address: string) =>
