@@ -32,14 +32,11 @@ export const AppShell = ({ children, showTicker = false }: AppShellProps) => {
 
   const role = activeProfile?.role ?? selectedRole;
 
-  console.log("showing role selector", activeProfile, selectedRole, isLoading);
   useEffect(() => {
     if (!ready || !authenticated) return;
     if (isLoading) return;
-    if (activeProfile?.role) return;
-    if (selectedRole) return;
 
-    setShowRoleSelector(true);
+    setShowRoleSelector(selectedRole === null);
   }, [ready, authenticated, isLoading, activeProfile, selectedRole]);
 
   const handleRoleSelect = async (newRole: UserRole) => {

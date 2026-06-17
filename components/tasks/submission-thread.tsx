@@ -1,35 +1,35 @@
-'use client'
+"use client";
 
-import { Button, Text } from 'frosted-ui'
-import { Bot, CheckCircle2 } from 'lucide-react'
-import { AIReviewPanel } from '@/components/tasks/ai-review-panel'
-import { TrustScoreBadge } from '@/components/profile/trust-score-badge'
-import { GlassPanel } from '@/components/ui/glass-panel'
-import { StatusPill } from '@/components/ui/status-pill'
-import type { AIReview, TaskStatus, TaskSubmission } from '@/lib/shared'
-import { cn } from '@/lib/utils'
+import { Button, Text } from "frosted-ui";
+import { Bot, CheckCircle2 } from "lucide-react";
+import { AIReviewPanel } from "@/components/tasks/ai-review-panel";
+import { TrustScoreBadge } from "@/components/profile/trust-score-badge";
+import { GlassPanel } from "@/components/ui/glass-panel";
+import { StatusPill } from "@/components/ui/status-pill";
+import type { AIReview, TaskStatus, TaskSubmission } from "@/lib/shared";
+import { cn } from "@/lib/utils";
 
 type SubmissionThreadProps = {
-  submissions: TaskSubmission[]
-  className?: string
-  embedded?: boolean
-  taskStatus: TaskStatus
-  isBusiness: boolean
-  isWorker: boolean
-  aiReviewsBySubmissionId?: Record<string, AIReview>
-  reviewingSubmissionId?: string | null
-  onRequestReview?: (submissionId: string) => void
-  onAcceptSubmission?: (submissionId: string) => void
-}
+  submissions: TaskSubmission[];
+  className?: string;
+  embedded?: boolean;
+  taskStatus: TaskStatus;
+  isBusiness: boolean;
+  isWorker: boolean;
+  aiReviewsBySubmissionId?: Record<string, AIReview>;
+  reviewingSubmissionId?: string | null;
+  onRequestReview?: (submissionId: string) => void;
+  onAcceptSubmission?: (submissionId: string) => void;
+};
 
 const formatTimestamp = (value: string) =>
   new Intl.DateTimeFormat(undefined, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(value))
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(value));
 
 export const SubmissionThread = ({
   submissions,
@@ -43,25 +43,27 @@ export const SubmissionThread = ({
   onRequestReview,
   onAcceptSubmission,
 }: SubmissionThreadProps) => {
-  if (!submissions.length) return null
+  if (!submissions.length) return null;
 
-  const canActOnReviews = isBusiness || isWorker
+  const canActOnReviews = isBusiness || isWorker;
 
   const thread = (
     <ol className="relative flex flex-col gap-0">
       {submissions.map((submission, index) => {
-        const isLast = index === submissions.length - 1
-        const aiReview = aiReviewsBySubmissionId[submission.id]
+        const isLast = index === submissions.length - 1;
+        const aiReview = aiReviewsBySubmissionId[submission.id];
+
         const isReviewed =
-          submission.status === 'reviewed' || Boolean(aiReview)
+          submission.status === "reviewed" || Boolean(aiReview);
+
         const canReviewWithAi =
           canActOnReviews &&
-          taskStatus === 'submitted' &&
-          submission.status === 'submitted' &&
-          !isReviewed
-        const canAccept =
-          isBusiness && isReviewed && taskStatus === 'reviewed'
-        const isReviewing = reviewingSubmissionId === submission.id
+          taskStatus === "submitted" &&
+          submission.status === "submitted" &&
+          !isReviewed;
+
+        const canAccept = isBusiness && isReviewed && taskStatus === "reviewed";
+        const isReviewing = reviewingSubmissionId === submission.id;
 
         return (
           <li
@@ -78,10 +80,10 @@ export const SubmissionThread = ({
             <span
               aria-hidden
               className={cn(
-                'relative z-10 mt-1 flex size-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold',
+                "relative z-10 mt-1 flex size-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold",
                 isLast
-                  ? 'border-[var(--whop-orange)] bg-[var(--whop-orange)]/15 text-[var(--whop-orange)]'
-                  : 'border-white/20 bg-white/5 text-white/50'
+                  ? "border-[var(--whop-orange)] bg-[var(--whop-orange)]/15 text-[var(--whop-orange)]"
+                  : "border-white/20 bg-white/5 text-white/50",
               )}
             >
               {index + 1}
@@ -92,7 +94,7 @@ export const SubmissionThread = ({
                 {submission.worker && (
                   <>
                     <Text size="2" weight="medium" className="text-white">
-                      {submission.worker.display_name ?? 'Worker'}
+                      {submission.worker.display_name ?? "Worker"}
                     </Text>
                     <TrustScoreBadge
                       score={Number(submission.worker.trust_score)}
@@ -140,7 +142,7 @@ export const SubmissionThread = ({
                       onClick={() => onRequestReview(submission.id)}
                     >
                       <Bot className="size-4" aria-hidden />
-                      {isReviewing ? 'Analyzing...' : 'Review with AI'}
+                      {isReviewing ? "Analyzing..." : "Review with AI"}
                     </Button>
                   )}
 
@@ -159,25 +161,25 @@ export const SubmissionThread = ({
                 </div>
               )}
 
-              {taskStatus === 'released' && isReviewed && (
+              {taskStatus === "released" && isReviewed && (
                 <Text size="2" className="mt-4 text-emerald-400">
                   Paid
                 </Text>
               )}
             </div>
           </li>
-        )
+        );
       })}
     </ol>
-  )
+  );
 
   if (embedded) {
-    return <div className={className}>{thread}</div>
+    return <div className={className}>{thread}</div>;
   }
 
   return (
-    <GlassPanel className={cn('p-6', className)} padding="none">
+    <GlassPanel className={cn("p-6", className)} padding="none">
       {thread}
     </GlassPanel>
-  )
-}
+  );
+};
