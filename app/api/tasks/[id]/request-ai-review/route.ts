@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
-import { handleApiError } from '@/server/api-utils'
+import { requestAIReviewSchema } from '@/lib/shared'
+import { handleApiError, parseJsonBody } from '@/server/api-utils'
 import { requireProfile } from '@/server/auth'
 import { getTaskById } from '@/server/tasks'
 import { callAIService } from '@/lib/ai-client'
@@ -19,6 +20,8 @@ export const POST = async (request: Request, context: RouteContext) => {
   try {
     const profile = await requireProfile(request)
     const { id: taskId } = await context.params
+    const body = await parseJsonBody<unknown>(request)
+    const input = requestAIReviewSchema.parse(body)
 
     const task = await getTaskById(taskId)
     if (!task) {
@@ -44,6 +47,7 @@ export const POST = async (request: Request, context: RouteContext) => {
     const { data: submission, error: submissionError } = await supabase
       .from('task_submissions')
       .select('*')
+      .eq('id', input.submission_id)
       .eq('task_id', taskId)
       .maybeSingle()
 
@@ -55,12 +59,28 @@ export const POST = async (request: Request, context: RouteContext) => {
       return NextResponse.json({ error: 'Submission not found' }, { status: 404 })
     }
 
+    if (submission.status !== 'submitted') {
+      return NextResponse.json(
+        { error: 'This submission has already been reviewed' },
+        { status: 400 }
+      )
+    }
+
     const result = await callAIService<AIReviewResponse>('/review-submission', {
       task_id: taskId,
       submission_id: submission.id,
     })
 
-    return NextResponse.json(result)
+    const { data: updatedTask } = await supabase
+      .from('tasks')
+      .select('*')
+      .eq('id', taskId)
+      .single()
+
+    return NextResponse.json({
+      ...result,
+      task: updatedTask,
+    })
   } catch (error) {
     return handleApiError(error)
   }

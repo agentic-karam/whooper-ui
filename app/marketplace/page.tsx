@@ -157,9 +157,9 @@ export default function MarketplacePage() {
 
         <div className="w-full">
           {isLoading && (
-            <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid w-full auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, i) => (
-                <SkeletonCard key={i} />
+                <SkeletonCard key={i} className="h-full" />
               ))}
             </div>
           )}
@@ -184,10 +184,11 @@ export default function MarketplacePage() {
           )}
 
           {!isLoading && tasks.length > 0 && (
-            <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid w-full auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {tasks.map((task) => (
                 <TaskCard
                   key={task.id}
+                  className="h-full"
                   task={task}
                   isWatchlisted={watchlist.has(task.id)}
                   onWatchlistToggle={() => toggleWatchlist(task.id)}

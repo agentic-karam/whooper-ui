@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 type AIReviewPanelProps = {
   review: AIReview
   className?: string
+  embedded?: boolean
 }
 
 const recommendationConfig: Record<
@@ -38,14 +39,17 @@ const recommendationConfig: Record<
   },
 }
 
-export const AIReviewPanel = ({ review, className }: AIReviewPanelProps) => {
+export const AIReviewPanel = ({
+  review,
+  className,
+  embedded = false,
+}: AIReviewPanelProps) => {
   const recommendation = review.business_recommendation
     ? recommendationConfig[review.business_recommendation]
     : null
 
-  return (
-    <GlassPanel className={className}>
-      <div className="flex flex-col gap-6">
+  const content = (
+    <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between">
           <Heading size="4" className="text-white">
             AI Review
@@ -142,6 +146,20 @@ export const AIReviewPanel = ({ review, className }: AIReviewPanelProps) => {
           </div>
         )}
       </div>
-    </GlassPanel>
   )
+
+  if (embedded) {
+    return (
+      <div
+        className={cn(
+          'mt-4 rounded-lg border border-white/10 bg-white/[0.02] p-4',
+          className
+        )}
+      >
+        {content}
+      </div>
+    )
+  }
+
+  return <GlassPanel className={className}>{content}</GlassPanel>
 }

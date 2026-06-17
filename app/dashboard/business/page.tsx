@@ -121,9 +121,9 @@ export default function BusinessDashboardPage() {
               </EmptyState.Root>
             </GlassPanel>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {myTasks.map((task) => (
-                <TaskCard key={task.id} task={task} />
+                <TaskCard key={task.id} className="h-full" task={task} />
               ))}
             </div>
           )}

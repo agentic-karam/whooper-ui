@@ -13,9 +13,11 @@ import type {
   FundTaskInput,
   MarketplaceFilters,
   ReleasePaymentInput,
+  RequestAIReviewInput,
   SubmitTaskInput,
   Task,
   TaskStatus,
+  TaskSubmission,
 } from '@/lib/shared'
 import { useAuthFetch } from '@/hooks/use-auth-fetch'
 import { createBrowserClient } from '@/lib/supabase/client'
@@ -29,6 +31,23 @@ export const taskKeys = {
   details: () => [...taskKeys.all, 'detail'] as const,
   detail: (id: string) => [...taskKeys.details(), id] as const,
 }
+
+export const submissionKeys = {
+  all: ['submissions'] as const,
+  detail: (taskId: string) => [...submissionKeys.all, taskId] as const,
+}
+
+export const aiReviewKeys = {
+  all: ['ai-reviews'] as const,
+  task: (taskId: string) => [...aiReviewKeys.all, taskId] as const,
+}
+
+const SUBMISSION_VISIBLE_STATUSES: TaskStatus[] = [
+  'submitted',
+  'reviewed',
+  'released',
+  'disputed',
+]
 
 const MARKETPLACE_STATUSES: TaskStatus[] = [
   'open',
@@ -122,6 +141,40 @@ export const useTask = (id: string | undefined) => {
     queryFn: () => fetchTask(id!),
   })
 }
+
+const fetchTaskSubmissions = async (
+  taskId: string
+): Promise<TaskSubmission[]> => {
+  const response = await fetch(`/api/tasks/${taskId}/submissions`)
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}))
+    throw new Error(body.error ?? 'Failed to load submissions')
+  }
+
+  const json = (await response.json()) as { submissions: TaskSubmission[] }
+  return json.submissions ?? []
+}
+
+export const useTaskSubmissions = (
+  taskId: string | undefined,
+  taskStatus: TaskStatus | undefined
+) => {
+  const shouldFetch = Boolean(
+    taskId &&
+      taskStatus &&
+      SUBMISSION_VISIBLE_STATUSES.includes(taskStatus)
+  )
+
+  return useQuery({
+    queryKey: submissionKeys.detail(taskId ?? ''),
+    enabled: shouldFetch,
+    queryFn: () => fetchTaskSubmissions(taskId!),
+  })
+}
+
+/** @deprecated Use useTaskSubmissions */
+export const useTaskSubmission = useTaskSubmissions
 
 export const useCreateTask = () => {
   const authFetch = useAuthFetch()
@@ -318,6 +371,7 @@ export const useSubmitTask = () => {
     },
     onSuccess: (task) => {
       queryClient.setQueryData(taskKeys.detail(task.id), task)
+      queryClient.invalidateQueries({ queryKey: submissionKeys.detail(task.id) })
       toast.success('Work submitted')
     },
     onSettled: (_data, _error, { taskId }) => {
@@ -377,7 +431,9 @@ export const useReleasePayment = () => {
     onSuccess: (task) => {
       queryClient.setQueryData(taskKeys.detail(task.id), task)
       queryClient.invalidateQueries({ queryKey: taskKeys.lists() })
-      toast.success('Payment released')
+      queryClient.invalidateQueries({ queryKey: submissionKeys.detail(task.id) })
+      queryClient.invalidateQueries({ queryKey: aiReviewKeys.task(task.id) })
+      toast.success('Payment marked as paid')
     },
     onSettled: (_data, _error, { taskId }) => {
       removePending(taskId, 'release')
@@ -390,9 +446,16 @@ export const useRequestAIReview = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (taskId: string) => {
+    mutationFn: async ({
+      taskId,
+      input,
+    }: {
+      taskId: string
+      input: RequestAIReviewInput
+    }) => {
       const response = await authFetch(`/api/tasks/${taskId}/request-ai-review`, {
         method: 'POST',
+        body: JSON.stringify(input),
       })
 
       if (!response.ok) {
@@ -400,10 +463,15 @@ export const useRequestAIReview = () => {
         throw new Error(body.error ?? 'Failed to request AI review')
       }
 
-      return (await response.json()) as { task: Task; review: AIReview }
+      return (await response.json()) as {
+        task: Task
+        review: AIReview
+      }
     },
     onSuccess: ({ task }) => {
       queryClient.setQueryData(taskKeys.detail(task.id), task)
+      queryClient.invalidateQueries({ queryKey: submissionKeys.detail(task.id) })
+      queryClient.invalidateQueries({ queryKey: aiReviewKeys.task(task.id) })
       toast.success('AI review completed')
     },
     onError: (error: Error) => {

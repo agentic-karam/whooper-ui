@@ -44,17 +44,14 @@ export const POST = async (request: Request, context: RouteContext) => {
 
     const { data: submission, error: submissionError } = await supabase
       .from('task_submissions')
-      .upsert(
-        {
-          task_id: taskId,
-          worker_id: profile.id,
-          submission_text: input.submission_text ?? null,
-          submission_url: input.submission_url ?? null,
-          attachments: input.attachments as Json,
-          status: 'submitted',
-        },
-        { onConflict: 'task_id' }
-      )
+      .insert({
+        task_id: taskId,
+        worker_id: profile.id,
+        submission_text: input.submission_text ?? null,
+        submission_url: input.submission_url ?? null,
+        attachments: input.attachments as Json,
+        status: 'submitted',
+      })
       .select('*')
       .single()
 

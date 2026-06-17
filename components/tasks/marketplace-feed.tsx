@@ -27,9 +27,9 @@ export const MarketplaceFeed = ({
 }: MarketplaceFeedProps) => {
   if (isLoading) {
     return (
-      <div className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', className)}>
+      <div className={cn('grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3', className)}>
         {Array.from({ length: 6 }).map((_, i) => (
-          <SkeletonCard key={i} />
+          <SkeletonCard key={i} className="h-full" />
         ))}
       </div>
     )
@@ -75,11 +75,12 @@ export const MarketplaceFeed = ({
           {tasks.length} task{tasks.length !== 1 ? 's' : ''}
         </Text>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {tasks.map((task) => (
           <TaskCard
             key={task.id}
             task={task}
+            className="h-full"
             isWatchlisted={watchlistedIds.includes(task.id)}
             onWatchlistToggle={onWatchlistToggle}
           />

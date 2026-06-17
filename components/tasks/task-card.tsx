@@ -36,12 +36,12 @@ export const TaskCard = ({
     <motion.article
       whileHover={{ y: -4, scale: 1.01 }}
       transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-      className={cn('group relative', className)}
+      className={cn('group relative h-full', className)}
     >
       <Card
         variant="surface"
         size="3"
-        className="relative overflow-hidden border border-white/5 bg-white/[0.03] transition-shadow group-hover:border-white/10 group-hover:shadow-xl group-hover:shadow-[var(--whop-orange)]/5"
+        className="relative flex h-full flex-col overflow-hidden border border-white/5 bg-white/[0.03] transition-shadow group-hover:border-white/10 group-hover:shadow-xl group-hover:shadow-[var(--whop-orange)]/5"
       >
         <div
           aria-hidden
@@ -68,16 +68,16 @@ export const TaskCard = ({
 
         <Link
           href={`/tasks/${task.id}`}
-          className="block cursor-pointer pr-10"
+          className="flex h-full flex-1 flex-col cursor-pointer pr-10"
           aria-label={`View task: ${task.title}`}
         >
-          <div className="relative flex flex-col gap-4 p-1">
+          <div className="relative flex h-full flex-col gap-4 p-1">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <Heading size="3" className="truncate text-white">
                   {task.title}
                 </Heading>
-                <Text size="1" color="gray" className="mt-1">
+                <Text size="1" color="gray" className="mt-1 truncate">
                   {task.category}
                 </Text>
               </div>
@@ -86,24 +86,28 @@ export const TaskCard = ({
               </div>
             </div>
 
-            <Text size="2" color="gray" className="line-clamp-2">
+            <Text
+              size="2"
+              color="gray"
+              className="line-clamp-2 min-h-[2.75rem]"
+            >
               {task.description}
             </Text>
 
-            <div className="flex flex-wrap gap-1.5">
-              {task.required_skills.slice(0, 4).map((skill) => (
+            <div className="flex h-7 flex-wrap gap-1.5 overflow-hidden">
+              {task.required_skills.slice(0, 3).map((skill) => (
                 <Badge key={skill} variant="soft" color="gray" size="1">
                   {skill}
                 </Badge>
               ))}
-              {task.required_skills.length > 4 && (
+              {task.required_skills.length > 3 && (
                 <Badge variant="soft" color="gray" size="1">
-                  +{task.required_skills.length - 4}
+                  +{task.required_skills.length - 3}
                 </Badge>
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-white/5 pt-3">
+            <div className="mt-auto flex items-end justify-between pt-3">
               <div className="flex items-center gap-2">
                 <Avatar
                   size="1"
@@ -124,7 +128,7 @@ export const TaskCard = ({
                 </div>
               </div>
 
-              <div className="text-right">
+              <div className="min-h-[2.75rem] text-right">
                 <Text size="3" weight="bold" className="text-emerald-400">
                   {formatUsd(task.payout_amount, task.token_symbol)}
                 </Text>

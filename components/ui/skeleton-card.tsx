@@ -10,7 +10,7 @@ type SkeletonCardProps = {
 
 export const SkeletonCard = ({ className, lines = 3 }: SkeletonCardProps) => {
   return (
-    <Card variant="surface" size="3" className={cn('border border-white/5 bg-white/[0.03]', className)}>
+    <Card variant="surface" size="3" className={cn('h-full border border-white/5 bg-white/[0.03]', className)}>
       <div className="flex flex-col gap-4 p-1">
         <div className="flex items-start justify-between gap-3">
           <Skeleton.Rect className="h-5 w-2/3 rounded-md" />

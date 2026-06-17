@@ -42,6 +42,8 @@ export const POST = async (request: Request, context: RouteContext) => {
       .from('task_submissions')
       .select('*')
       .eq('task_id', taskId)
+      .order('created_at', { ascending: false })
+      .limit(1)
       .maybeSingle()
 
     if (submissionError) {

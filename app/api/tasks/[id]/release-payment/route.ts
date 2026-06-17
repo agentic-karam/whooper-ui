@@ -42,7 +42,6 @@ export const POST = async (request: Request, context: RouteContext) => {
     const { data: payment, error: paymentError } = await supabase
       .from('payments')
       .update({
-        release_tx_hash: input.release_tx_hash,
         status: 'released',
         worker_id: task.assigned_worker_id,
       })
@@ -80,6 +79,14 @@ export const POST = async (request: Request, context: RouteContext) => {
       })
       .eq('id', profile.id)
 
+    if (input.submission_id) {
+      await supabase
+        .from('task_submissions')
+        .update({ status: 'approved', updated_at: new Date().toISOString() })
+        .eq('id', input.submission_id)
+        .eq('task_id', taskId)
+    }
+
     const { data: latestReview } = await supabase
       .from('ai_reviews')
       .select('quality_score')
@@ -102,9 +109,9 @@ export const POST = async (request: Request, context: RouteContext) => {
       actorId: profile.id,
       eventType: 'payment_released',
       metadata: {
-        release_tx_hash: input.release_tx_hash,
         amount: payoutAmount,
         worker_id: task.assigned_worker_id,
+        submission_id: input.submission_id ?? null,
       },
     })
 
