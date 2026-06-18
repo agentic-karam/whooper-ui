@@ -1,41 +1,37 @@
-'use client'
+"use client";
 
-import { Button, Text } from 'frosted-ui'
-import { Check, Copy } from 'lucide-react'
-import { useState } from 'react'
-import { toast } from 'sonner'
-import {
-  cn,
-  getBaseScanAddressUrl,
-  truncateAddress,
-} from '@/lib/utils'
+import { Button, Text } from "frosted-ui";
+import { Check, Copy } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { cn, getBaseScanAddressUrl, truncateAddress } from "@/lib/utils";
 
 type CopyAddressProps = {
-  address: string
-  label?: string
-  className?: string
-}
+  address: string;
+  label?: string;
+  className?: string;
+};
 
 export const CopyAddress = ({
   address,
   label,
   className,
 }: CopyAddressProps) => {
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(address)
-      setCopied(true)
-      toast.success('Address copied')
-      setTimeout(() => setCopied(false), 2000)
+      await navigator.clipboard.writeText(address);
+      setCopied(true);
+      toast.success("Address copied");
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error('Could not copy address')
+      toast.error("Could not copy address");
     }
-  }
+  };
 
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className={cn("flex flex-col gap-2", className)}>
       {label && (
         <Text size="1" className="text-[var(--text-muted)]">
           {label}
@@ -66,5 +62,5 @@ export const CopyAddress = ({
         </Button>
       </div>
     </div>
-  )
-}
+  );
+};

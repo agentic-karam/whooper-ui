@@ -1,21 +1,21 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import { Button, Popover, Text } from 'frosted-ui'
-import { Check, Copy, ExternalLink, RefreshCw, Wallet } from 'lucide-react'
-import { toast } from 'sonner'
-import { useWalletBalances } from '@/hooks/use-wallet-balances'
+import { useEffect, useState } from "react";
+import { Button, Popover, Text } from "frosted-ui";
+import { Check, Copy, ExternalLink, RefreshCw, Wallet } from "lucide-react";
+import { toast } from "sonner";
+import { useWalletBalances } from "@/hooks/use-wallet-balances";
 import {
   cn,
   formatTokenAmount,
   getBaseScanAddressUrl,
   truncateAddress,
-} from '@/lib/utils'
+} from "@/lib/utils";
 
 type WalletPreviewPopoverProps = {
-  address: string
-  className?: string
-}
+  address: string;
+  className?: string;
+};
 
 const TokenRow = ({
   symbol,
@@ -23,10 +23,10 @@ const TokenRow = ({
   amount,
   isLoading,
 }: {
-  symbol: string
-  name: string
-  amount: string | undefined
-  isLoading: boolean
+  symbol: string;
+  name: string;
+  amount: string | undefined;
+  isLoading: boolean;
 }) => (
   <div className="flex items-center justify-between gap-3 rounded-lg border border-white/6 bg-white/3 px-3 py-2.5">
     <div className="min-w-0">
@@ -38,34 +38,34 @@ const TokenRow = ({
       </Text>
     </div>
     <Text size="2" className="shrink-0 font-mono text-white">
-      {isLoading ? '…' : amount ?? '0'}
+      {isLoading ? "…" : (amount ?? "0")}
     </Text>
   </div>
-)
+);
 
 export const WalletPreviewPopover = ({
   address,
   className,
 }: WalletPreviewPopoverProps) => {
-  const [open, setOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const { data, isLoading, isFetching, isError, refetch } =
-    useWalletBalances(address)
+    useWalletBalances(address);
 
   useEffect(() => {
-    if (open) void refetch()
-  }, [open, refetch])
+    if (open) void refetch();
+  }, [open, refetch]);
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(address)
-      setCopied(true)
-      toast.success('Address copied')
-      setTimeout(() => setCopied(false), 2000)
+      await navigator.clipboard.writeText(address);
+      setCopied(true);
+      toast.success("Address copied");
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error('Could not copy address')
+      toast.error("Could not copy address");
     }
-  }
+  };
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
@@ -73,7 +73,7 @@ export const WalletPreviewPopover = ({
         <Button
           variant="surface"
           size="2"
-          className={cn('gap-2 font-mono', className)}
+          className={cn("gap-2 font-mono", className)}
           aria-label={`Connected wallet ${address}. Click to view balances.`}
           aria-expanded={open}
         >
@@ -167,7 +167,7 @@ export const WalletPreviewPopover = ({
             aria-label="Refresh wallet balances"
           >
             <RefreshCw
-              className={cn('size-3.5', isFetching && 'animate-spin')}
+              className={cn("size-3.5", isFetching && "animate-spin")}
               aria-hidden
             />
             Refresh
@@ -184,5 +184,5 @@ export const WalletPreviewPopover = ({
         </div>
       </Popover.Content>
     </Popover.Root>
-  )
-}
+  );
+};

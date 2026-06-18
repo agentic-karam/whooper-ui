@@ -17,6 +17,7 @@ import {
 } from '@/hooks/use-tasks'
 import { createBrowserClient } from '@/lib/supabase/client'
 import type { AIReview } from '@/lib/shared'
+import { useFundEscrowHighlight } from '@/hooks/use-fund-escrow-highlight'
 import { useOptimisticStore } from '@/stores/optimistic-store'
 import { useProfileStore } from '@/stores/profile-store'
 
@@ -85,6 +86,12 @@ export const useTaskDetailPage = (taskId: string) => {
       (task.status === 'accepted' || task.status === 'submitted')
   )
   const canFund = Boolean(isBusiness && task?.status === 'open')
+  const {
+    showFundEscrowHighlight,
+    dismissFundEscrowHighlight,
+    acknowledgeFundEscrowHighlight,
+    scrollToFundPanel,
+  } = useFundEscrowHighlight({ taskId, isBusiness, canFund })
   const showDisputePanel = Boolean(
     (isBusiness || isWorker) &&
       task?.status === 'disputed' &&
@@ -146,7 +153,10 @@ export const useTaskDetailPage = (taskId: string) => {
       toast.error('Enter escrow transaction hash')
       return
     }
-    fundTask.mutate({ taskId, input: { escrow_tx_hash: fundTxHash } })
+    fundTask.mutate(
+      { taskId, input: { escrow_tx_hash: fundTxHash } },
+      { onSuccess: () => acknowledgeFundEscrowHighlight() }
+    )
   }
 
   const handleRequestReview = async (submissionId: string) => {
@@ -189,6 +199,9 @@ export const useTaskDetailPage = (taskId: string) => {
     canAccept,
     canSubmit,
     canFund,
+    showFundEscrowHighlight,
+    dismissFundEscrowHighlight,
+    scrollToFundPanel,
     showDisputePanel,
     isPending,
     submissionText,

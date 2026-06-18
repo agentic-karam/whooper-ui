@@ -1,16 +1,16 @@
-'use client'
+"use client";
 
-import { useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
-import { GlassCard } from '@/components/landing/glass-card'
-import { SectionLabel } from '@/components/landing/section-label'
-import { HOW_IT_WORKS_STEPS } from '@/lib/landing/frame-config'
-import { glassSectionClass } from '@/lib/landing/tokens'
-import { cn } from '@/lib/utils'
+import { useRef } from "react";
+import { motion, useInView } from "framer-motion";
+import { GlassCard } from "@/components/landing/glass-card";
+import { SectionLabel } from "@/components/landing/section-label";
+import { HOW_IT_WORKS_STEPS } from "@/lib/landing/frame-config";
+import { glassSectionClass } from "@/lib/landing/tokens";
+import { cn } from "@/lib/utils";
 
 export const HowItWorksSection = () => {
-  const ref = useRef<HTMLElement>(null)
-  const isInView = useInView(ref, { once: true, margin: '-100px' })
+  const ref = useRef<HTMLElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
     <section
@@ -34,7 +34,12 @@ export const HowItWorksSection = () => {
           </h2>
         </motion.div>
 
-        <div className={cn(glassSectionClass, 'grid gap-4 sm:grid-cols-2 lg:grid-cols-4')}>
+        <div
+          className={cn(
+            glassSectionClass,
+            "grid gap-4 sm:grid-cols-2 lg:grid-cols-4",
+          )}
+        >
           {HOW_IT_WORKS_STEPS.map((item, i) => (
             <motion.div
               key={item.step}
@@ -42,17 +47,25 @@ export const HowItWorksSection = () => {
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.15 + i * 0.1 }}
             >
-              <GlassCard padding="lg" hover className="h-full border-white/8 bg-transparent shadow-none">
+              <GlassCard
+                padding="lg"
+                hover
+                className="h-full border-white/8 bg-transparent shadow-none"
+              >
                 <span className="mb-4 flex size-10 items-center justify-center rounded-xl border border-[var(--whop-orange)]/25 bg-[var(--whop-orange)]/10 text-sm font-semibold text-[var(--whop-orange)]">
                   {item.step}
                 </span>
-                <h3 className="mb-2 text-lg font-medium text-[var(--text-primary)]">{item.title}</h3>
-                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{item.description}</p>
+                <h3 className="mb-2 text-lg font-medium text-[var(--text-primary)]">
+                  {item.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {item.description}
+                </p>
               </GlassCard>
             </motion.div>
           ))}
         </div>
       </div>
     </section>
-  )
-}
+  );
+};

@@ -1,35 +1,35 @@
-'use client'
+"use client";
 
-import { motion, type HTMLMotionProps } from 'framer-motion'
-import { cn } from '@/lib/utils'
+import { motion, type HTMLMotionProps } from "framer-motion";
+import { cn } from "@/lib/utils";
 
-type GlassPanelProps = HTMLMotionProps<'div'> & {
-  children: React.ReactNode
-  gradient?: boolean
-  padding?: 'none' | 'sm' | 'md' | 'lg'
-}
+type GlassPanelProps = HTMLMotionProps<"div"> & {
+  children: React.ReactNode;
+  gradient?: boolean;
+  padding?: "none" | "sm" | "md" | "lg";
+};
 
 const paddingMap = {
-  none: '',
-  sm: 'p-3',
-  md: 'p-5',
-  lg: 'p-8',
-}
+  none: "",
+  sm: "p-3",
+  md: "p-5",
+  lg: "p-8",
+};
 
 export const GlassPanel = ({
   children,
   className,
   gradient = true,
-  padding = 'md',
+  padding = "md",
   ...props
 }: GlassPanelProps) => {
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: 'easeOut' }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
       className={cn(
-        'relative w-full overflow-hidden rounded-2xl',
+        "relative w-full overflow-hidden rounded-2xl",
         paddingMap[padding],
         className,
       )}
@@ -38,22 +38,24 @@ export const GlassPanel = ({
       {gradient && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-2xl p-px"
+          className="pointer-events-none absolute inset-0 rounded-[inherit] p-px"
           style={{
-            background: 'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.04) 50%, rgba(250,70,22,0.22) 100%)',
+            background:
+              "linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.04) 50%, rgba(250,70,22,0.22) 100%)",
           }}
         >
-          <div className="h-full w-full rounded-[calc(1rem-1px)] bg-[#0d0d12]/80 backdrop-blur-xl" />
+          <div className="h-full w-full rounded-[inherit] bg-[#0d0d12]/80 backdrop-blur-xl" />
         </div>
       )}
       <div
         className={cn(
-          'relative z-10',
-          !gradient && 'rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-xl',
+          "relative z-10 h-full w-full",
+          !gradient &&
+            "rounded-[inherit] border border-white/10 bg-white/[0.04] backdrop-blur-xl",
         )}
       >
         {children}
       </div>
     </motion.div>
-  )
-}
+  );
+};

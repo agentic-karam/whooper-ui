@@ -1,23 +1,25 @@
-'use client'
+"use client";
 
-import { Button, Heading, Text, TextField } from 'frosted-ui'
-import { GlassPanel } from '@/components/ui/glass-panel'
-import { CopyAddress } from '@/components/wallet/copy-address'
+import { Button, Heading, Text, TextField } from "frosted-ui";
+import { GlassPanel } from "@/components/ui/glass-panel";
+import { cn } from "@/lib/utils";
+import { CopyAddress } from "@/components/wallet/copy-address";
 import {
   CHAINS,
   ESCROW_WALLET_ADDRESS,
   isEscrowWalletConfigured,
-} from '@/lib/constants'
+} from "@/lib/constants";
 
 type FundEscrowPanelProps = {
-  amount: string | number
-  tokenSymbol: string
-  chain: string
-  fundTxHash: string
-  onFundTxHashChange: (value: string) => void
-  onConfirm: () => void
-  isPending: boolean
-}
+  amount: string | number;
+  tokenSymbol: string;
+  chain: string;
+  fundTxHash: string;
+  onFundTxHashChange: (value: string) => void;
+  onConfirm: () => void;
+  isPending: boolean;
+  highlighted?: boolean;
+};
 
 export const FundEscrowPanel = ({
   amount,
@@ -27,19 +29,27 @@ export const FundEscrowPanel = ({
   onFundTxHashChange,
   onConfirm,
   isPending,
+  highlighted = false,
 }: FundEscrowPanelProps) => {
-  const chainName = CHAINS.find((entry) => entry.id === chain)?.name ?? chain
-  const escrowConfigured = isEscrowWalletConfigured()
+  const chainName = CHAINS.find((entry) => entry.id === chain)?.name ?? chain;
+  const escrowConfigured = isEscrowWalletConfigured();
 
   return (
-    <GlassPanel className="p-6">
-      <Heading size="4" className="mb-3">
+    <GlassPanel
+      id="fund-escrow-panel"
+      className={cn(
+        "p-6 scroll-mt-28 transition-shadow duration-500",
+        highlighted &&
+          "ring-2 ring-[var(--whop-orange)]/50 shadow-[0_0_32px_rgba(250,70,22,0.25)]",
+      )}
+    >
+      <Heading size="4" className="pb-3">
         Fund Escrow
       </Heading>
 
       {escrowConfigured ? (
         <>
-          <Text size="2" className="mb-4 text-white/50">
+          <Text size="2" className="pb-4 text-white/50">
             Send {amount} {tokenSymbol} on {chainName} to the escrow wallet
             below, then paste the transaction hash.
           </Text>
@@ -50,10 +60,9 @@ export const FundEscrowPanel = ({
           />
         </>
       ) : (
-        <Text size="2" className="mb-4 text-amber-400/90">
-          Escrow wallet is not configured. Add
-          NEXT_PUBLIC_ESCROW_WALLET_ADDRESS to apps/web/.env and restart the
-          dev server.
+        <Text size="2" className="pb-4 text-amber-400/90">
+          Escrow wallet is not configured. Add NEXT_PUBLIC_ESCROW_WALLET_ADDRESS
+          to apps/web/.env and restart the dev server.
         </Text>
       )}
 
@@ -74,8 +83,8 @@ export const FundEscrowPanel = ({
         disabled={isPending || !escrowConfigured}
         className="w-full"
       >
-        {isPending ? 'Confirming...' : 'Confirm Funding'}
+        {isPending ? "Confirming..." : "Confirm Funding"}
       </Button>
     </GlassPanel>
-  )
-}
+  );
+};

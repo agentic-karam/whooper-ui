@@ -227,6 +227,9 @@ export const CreateTaskAIForm = ({ onSubmit, className }: CreateTaskAIFormProps)
                     id={`criterion-${index}`}
                     {...register(`acceptance_criteria.${index}` as const)}
                     placeholder={`Criterion ${index + 1}`}
+                    aria-invalid={
+                      !!errors.acceptance_criteria?.[index] || !!errors.acceptance_criteria?.message
+                    }
                   />
                 </TextField.Root>
                 {fields.length > 1 && (
@@ -254,6 +257,11 @@ export const CreateTaskAIForm = ({ onSubmit, className }: CreateTaskAIFormProps)
               <Plus className="size-4" aria-hidden />
               Add Criterion
             </Button>
+            {errors.acceptance_criteria?.message && (
+              <Text size="1" color="red" role="alert">
+                {errors.acceptance_criteria.message}
+              </Text>
+            )}
           </fieldset>
 
           <div className="grid gap-4 sm:grid-cols-2">

@@ -1,20 +1,20 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Button, Dialog, Heading, Text, TextField } from 'frosted-ui'
-import { Banknote, Copy, Check } from 'lucide-react'
+import { useState } from "react";
+import { Button, Dialog, Heading, Text, TextField } from "frosted-ui";
+import { Banknote, Copy, Check } from "lucide-react";
 
 type AcceptReleasePaymentModalProps = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  workerName: string
-  workerWalletAddress: string
-  payoutAmount: number | string
-  tokenSymbol: string
-  chain: string
-  onConfirm: () => Promise<void>
-  isPending?: boolean
-}
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  workerName: string;
+  workerWalletAddress: string;
+  payoutAmount: number | string;
+  tokenSymbol: string;
+  chain: string;
+  onConfirm: () => Promise<void>;
+  isPending?: boolean;
+};
 
 export const AcceptReleasePaymentModal = ({
   open,
@@ -27,26 +27,26 @@ export const AcceptReleasePaymentModal = ({
   onConfirm,
   isPending = false,
 }: AcceptReleasePaymentModalProps) => {
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState(false);
 
   const handleCopyWallet = async () => {
     try {
-      await navigator.clipboard.writeText(workerWalletAddress)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      await navigator.clipboard.writeText(workerWalletAddress);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      setCopied(false)
+      setCopied(false);
     }
-  }
+  };
 
   const handleConfirm = async () => {
     try {
-      await onConfirm()
-      onOpenChange(false)
+      await onConfirm();
+      onOpenChange(false);
     } catch {
       // Keep modal open so the business can retry.
     }
-  }
+  };
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -55,7 +55,7 @@ export const AcceptReleasePaymentModal = ({
           Accept & Pay
         </Dialog.Title>
         <Dialog.Description color="gray" className="mt-1">
-          Confirm payment of {payoutAmount} {tokenSymbol} on {chain} to{' '}
+          Confirm payment of {payoutAmount} {tokenSymbol} on {chain} to{" "}
           {workerName}. The task will be marked as paid.
         </Dialog.Description>
 
@@ -131,5 +131,5 @@ export const AcceptReleasePaymentModal = ({
         </div>
       </Dialog.Content>
     </Dialog.Root>
-  )
-}
+  );
+};

@@ -1,8 +1,8 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { EmptyState, Heading, Text } from 'frosted-ui'
-import { Briefcase, TrendingUp } from 'lucide-react'
+import Link from "next/link";
+import { EmptyState, Heading, Text } from "frosted-ui";
+import { Briefcase, TrendingUp } from "lucide-react";
 import {
   Area,
   AreaChart,
@@ -11,35 +11,35 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-} from 'recharts'
-import type { SkillScore, Task } from '@/lib/shared'
-import { SkillDNA } from '@/components/profile/skill-dna'
-import { TaskCard } from '@/components/tasks/task-card'
-import { GlassPanel } from '@/components/ui/glass-panel'
-import { AnimatedCounter } from '@/components/ui/animated-counter'
-import { cn } from '@/lib/utils'
+} from "recharts";
+import type { SkillScore, Task } from "@/lib/shared";
+import { SkillDNA } from "@/components/profile/skill-dna";
+import { TaskCard } from "@/components/tasks/task-card";
+import { GlassPanel } from "@/components/ui/glass-panel";
+import { AnimatedCounter } from "@/components/ui/animated-counter";
+import { cn } from "@/lib/utils";
 
 type EarningsPoint = {
-  label: string
-  earnings: number
-}
+  label: string;
+  earnings: number;
+};
 
 type WorkerDashboardProps = {
-  earnings: EarningsPoint[]
-  totalEarned?: number
-  acceptedTasks: Task[]
-  skills: SkillScore[]
-  className?: string
-}
+  earnings: EarningsPoint[];
+  totalEarned?: number;
+  acceptedTasks: Task[];
+  skills: SkillScore[];
+  className?: string;
+};
 
 const tooltipStyle = {
   contentStyle: {
-    background: '#12121a',
-    border: '1px solid rgba(255,255,255,0.1)',
-    borderRadius: '8px',
-    color: '#fff',
+    background: "#12121a",
+    border: "1px solid rgba(255,255,255,0.1)",
+    borderRadius: "8px",
+    color: "#fff",
   },
-}
+};
 
 export const WorkerDashboard = ({
   earnings,
@@ -49,7 +49,7 @@ export const WorkerDashboard = ({
   className,
 }: WorkerDashboardProps) => {
   return (
-    <div className={cn('flex flex-col gap-6', className)}>
+    <div className={cn("flex flex-col gap-6", className)}>
       <div className="grid gap-4 sm:grid-cols-2">
         <GlassPanel padding="md">
           <div className="flex items-center gap-3">
@@ -71,7 +71,10 @@ export const WorkerDashboard = ({
         <GlassPanel padding="md">
           <div className="flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-lg bg-[var(--whop-orange)]/10">
-              <Briefcase className="size-5 text-[var(--whop-orange)]" aria-hidden />
+              <Briefcase
+                className="size-5 text-[var(--whop-orange)]"
+                aria-hidden
+              />
             </div>
             <div>
               <Text size="1" color="gray" className="uppercase tracking-wider">
@@ -98,9 +101,15 @@ export const WorkerDashboard = ({
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={earnings}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                <XAxis dataKey="label" tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 11 }} />
-                <YAxis tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 11 }} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="rgba(255,255,255,0.06)"
+                />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fill: "rgba(255,255,255,0.5)", fontSize: 11 }}
+                />
+                <YAxis tick={{ fill: "rgba(255,255,255,0.5)", fontSize: 11 }} />
                 <Tooltip {...tooltipStyle} />
                 <Area
                   type="monotone"
@@ -143,7 +152,7 @@ export const WorkerDashboard = ({
               </EmptyState.Root>
             </GlassPanel>
           ) : (
-            <div className="grid auto-rows-fr gap-4 sm:grid-cols-2">
+            <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 sm:gap-4">
               {acceptedTasks.map((task) => (
                 <TaskCard key={task.id} className="h-full" task={task} />
               ))}
@@ -154,5 +163,5 @@ export const WorkerDashboard = ({
         <SkillDNA skills={skills} compact />
       </div>
     </div>
-  )
-}
+  );
+};

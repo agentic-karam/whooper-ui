@@ -57,8 +57,7 @@ const variantConfig = {
     badge: "Task Builder",
     icon: Sparkles,
     title: "Connect to post tasks",
-    description:
-      `Sign in with your wallet to create and fund tasks on ${APP_NAME}.`,
+    description: `Sign in with your wallet to create and fund tasks on ${APP_NAME}.`,
     features: [
       { icon: Sparkles, label: "AI-assisted builder with payout suggestions" },
       { icon: ShieldCheck, label: "Fund escrow with crypto when you publish" },
@@ -77,7 +76,10 @@ export const ConnectWalletPrompt = ({
   const Icon = config.icon;
 
   return (
-    <GlassPanel className={cn("mx-auto w-full max-w-lg", className)} padding="md">
+    <GlassPanel
+      className={cn("mx-auto w-full max-w-lg", className)}
+      padding="md"
+    >
       <div className="flex w-full flex-col items-center gap-6 px-2 py-4 text-center sm:px-4">
         <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
           <Icon className="size-3.5 text-[var(--whop-orange)]" aria-hidden />

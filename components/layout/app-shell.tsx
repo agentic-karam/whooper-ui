@@ -19,10 +19,9 @@ import type { UserRole } from "@/lib/shared";
 
 type AppShellProps = {
   children: React.ReactNode;
-  showTicker?: boolean;
 };
 
-export const AppShell = ({ children, showTicker = false }: AppShellProps) => {
+export const AppShell = ({ children }: AppShellProps) => {
   const { open, setOpen } = useCommandPalette();
   const { authenticated, ready } = usePrivy();
   const { activeProfile, selectedRole, isLoading } = useProfileStore();
@@ -47,7 +46,9 @@ export const AppShell = ({ children, showTicker = false }: AppShellProps) => {
   return (
     <div className="relative isolate flex min-h-screen flex-col text-white">
       <AppBackground />
-      {showTicker && <LiveActivityTicker items={feedItems} />}
+      <div className="mx-auto w-full max-w-7xl shrink-0 px-4 pt-1 sm:px-6 lg:px-8">
+        <LiveActivityTicker items={feedItems} />
+      </div>
       <Navbar role={role} onOpenCommandPalette={() => setOpen(true)} />
       <main
         id="main-content"

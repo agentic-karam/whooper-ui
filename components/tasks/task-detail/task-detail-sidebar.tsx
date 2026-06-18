@@ -10,6 +10,7 @@ type TaskDetailSidebarProps = {
   canFund: boolean
   canAccept: boolean
   fundTxHash: string
+  highlightFundPanel?: boolean
   isFunding: boolean
   isAccepting: boolean
   onFundTxHashChange: (value: string) => void
@@ -22,6 +23,7 @@ export const TaskDetailSidebar = ({
   canFund,
   canAccept,
   fundTxHash,
+  highlightFundPanel = false,
   isFunding,
   isAccepting,
   onFundTxHashChange,
@@ -49,6 +51,7 @@ export const TaskDetailSidebar = ({
           tokenSymbol={task.token_symbol}
           chain={task.chain}
           fundTxHash={fundTxHash}
+          highlighted={highlightFundPanel}
           onFundTxHashChange={onFundTxHashChange}
           onConfirm={onFund}
           isPending={isFunding}

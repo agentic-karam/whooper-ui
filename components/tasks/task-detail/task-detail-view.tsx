@@ -3,10 +3,12 @@
 import { TaskTimeline } from '@/components/tasks/task-timeline'
 import { DisputePanel } from '@/components/tasks/dispute-panel'
 import { AcceptReleasePaymentModal } from '@/components/tasks/accept-release-payment-modal'
+import { BackButton } from '@/components/ui/back-button'
 import { TaskAcceptancePanel } from '@/components/tasks/task-detail/task-acceptance-panel'
 import { TaskDescriptionPanel } from '@/components/tasks/task-detail/task-description-panel'
 import { TaskDetailHeader } from '@/components/tasks/task-detail/task-detail-header'
 import { TaskDetailSidebar } from '@/components/tasks/task-detail/task-detail-sidebar'
+import { FundEscrowHighlight } from '@/components/tasks/fund-escrow-highlight'
 import { TaskSubmitWorkPanel } from '@/components/tasks/task-detail/task-submit-work-panel'
 import type { useTaskDetailPage } from '@/hooks/use-task-detail-page'
 
@@ -24,6 +26,9 @@ export const TaskDetailView = ({
   canAccept,
   canSubmit,
   canFund,
+  showFundEscrowHighlight,
+  dismissFundEscrowHighlight,
+  scrollToFundPanel,
   showDisputePanel,
   isPending,
   submissionText,
@@ -53,9 +58,20 @@ export const TaskDetailView = ({
   return (
     <>
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+        <BackButton className="mb-6" />
         <TaskDetailHeader task={task} />
 
         <TaskTimeline status={task.status} className="mb-8" />
+
+        {showFundEscrowHighlight && (
+          <FundEscrowHighlight
+            className="mb-6"
+            payoutAmount={task.payout_amount}
+            tokenSymbol={task.token_symbol}
+            onFundClick={scrollToFundPanel}
+            onDismiss={dismissFundEscrowHighlight}
+          />
+        )}
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="flex flex-col gap-6 lg:col-span-2">
@@ -99,6 +115,7 @@ export const TaskDetailView = ({
             canFund={canFund}
             canAccept={canAccept}
             fundTxHash={fundTxHash}
+            highlightFundPanel={showFundEscrowHighlight}
             isFunding={isPending(taskId, 'fund') || fundTask.isPending}
             isAccepting={isPending(taskId, 'accept') || acceptTask.isPending}
             onFundTxHashChange={setFundTxHash}

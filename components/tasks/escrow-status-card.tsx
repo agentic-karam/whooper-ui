@@ -1,39 +1,39 @@
-'use client'
+"use client";
 
-import { Badge, Heading, Text } from 'frosted-ui'
-import { Lock, Shield } from 'lucide-react'
-import type { PaymentStatus } from '@/lib/shared'
-import { GlassPanel } from '@/components/ui/glass-panel'
-import { StatusPill } from '@/components/ui/status-pill'
-import { TxLink } from '@/components/ui/tx-link'
-import { formatUsd } from '@/lib/utils'
-import { cn } from '@/lib/utils'
+import { Badge, Heading, Text } from "frosted-ui";
+import { Lock, Shield } from "lucide-react";
+import type { PaymentStatus } from "@/lib/shared";
+import { GlassPanel } from "@/components/ui/glass-panel";
+import { StatusPill } from "@/components/ui/status-pill";
+import { TxLink } from "@/components/ui/tx-link";
+import { formatUsd } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 type EscrowStatusCardProps = {
-  amount: number
-  tokenSymbol?: string
-  status: PaymentStatus
-  escrowTxHash?: string | null
-  releaseTxHash?: string | null
-  className?: string
-}
+  amount: number;
+  tokenSymbol?: string;
+  status: PaymentStatus;
+  escrowTxHash?: string | null;
+  releaseTxHash?: string | null;
+  className?: string;
+};
 
 export const EscrowStatusCard = ({
   amount,
-  tokenSymbol = 'USDC',
+  tokenSymbol = "USDC",
   status,
   escrowTxHash,
   releaseTxHash,
   className,
 }: EscrowStatusCardProps) => {
-  const isEscrowed = status === 'escrowed' || status === 'release_pending'
+  const isEscrowed = status === "escrowed" || status === "release_pending";
 
   return (
     <GlassPanel
       className={cn(
-        'p-6',
-        isEscrowed && 'ring-1 ring-cyan-500/20',
-        !isEscrowed && 'ring-1 ring-[var(--whop-orange)]/10',
+        "p-6",
+        isEscrowed && "ring-1 ring-cyan-500/20",
+        !isEscrowed && "ring-1 ring-[var(--whop-orange)]/10",
         className,
       )}
       padding="none"
@@ -43,16 +43,17 @@ export const EscrowStatusCard = ({
           <div className="flex min-w-0 items-start gap-3">
             <div
               className={cn(
-                'flex size-10 shrink-0 items-center justify-center rounded-lg',
-                isEscrowed
-                  ? 'bg-cyan-500/10'
-                  : 'bg-[var(--whop-orange)]/10',
+                "flex size-10 shrink-0 items-center justify-center rounded-lg",
+                isEscrowed ? "bg-cyan-500/10" : "bg-[var(--whop-orange)]/10",
               )}
             >
               {isEscrowed ? (
                 <Lock className="size-4 text-cyan-400" aria-hidden />
               ) : (
-                <Shield className="size-4 text-[var(--whop-orange)]" aria-hidden />
+                <Shield
+                  className="size-4 text-[var(--whop-orange)]"
+                  aria-hidden
+                />
               )}
             </div>
             <div className="min-w-0 space-y-1">
@@ -97,7 +98,7 @@ export const EscrowStatusCard = ({
           </div>
         )}
 
-        {!escrowTxHash && status === 'pending_escrow' && (
+        {!escrowTxHash && status === "pending_escrow" && (
           <Badge
             variant="soft"
             color="orange"
@@ -109,5 +110,5 @@ export const EscrowStatusCard = ({
         )}
       </div>
     </GlassPanel>
-  )
-}
+  );
+};
