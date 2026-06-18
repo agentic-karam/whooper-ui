@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
+import { Analytics } from '@vercel/analytics/next'
 import { AppProviders } from '@/components/providers/app-providers'
 import { APP_LOGO_SRC, APP_NAME } from '@/lib/constants'
 import './globals.css'
@@ -43,6 +44,7 @@ export default function RootLayout({
         className={`${inter.className} flex min-h-full flex-col bg-[#0a0a0a] font-sans text-[#eeeeee]`}
       >
         <AppProviders>{children}</AppProviders>
+        <Analytics />
       </body>
     </html>
   )
