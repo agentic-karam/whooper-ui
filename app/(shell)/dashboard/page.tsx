@@ -3,8 +3,6 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { usePrivy } from '@privy-io/react-auth'
-import { AppShell } from '@/components/layout/app-shell'
-import { AppBackground } from '@/components/layout/app-background'
 import { SignInRequired } from '@/components/auth/sign-in-required'
 import { useProfileStore } from '@/stores/profile-store'
 
@@ -24,28 +22,21 @@ export default function DashboardRedirectPage() {
     }
   }, [ready, authenticated, role, router])
 
-  if (!ready) {
+  if (!ready || (authenticated && role)) {
     return (
-      <div className="relative isolate flex min-h-screen items-center justify-center">
-        <AppBackground />
+      <div className="flex flex-1 items-center justify-center py-24">
         <div className="size-8 animate-spin rounded-full border-2 border-[var(--whop-orange)] border-t-transparent" />
       </div>
     )
   }
 
   if (!authenticated) {
-    return (
-      <AppShell>
-        <SignInRequired onConnect={login} variant="worker" />
-      </AppShell>
-    )
+    return <SignInRequired onConnect={login} variant="worker" />
   }
 
   return (
-    <AppShell>
-      <div className="flex flex-1 items-center justify-center">
-        <div className="size-8 animate-spin rounded-full border-2 border-[var(--whop-orange)] border-t-transparent" />
-      </div>
-    </AppShell>
+    <div className="flex flex-1 items-center justify-center py-24">
+      <div className="size-8 animate-spin rounded-full border-2 border-[var(--whop-orange)] border-t-transparent" />
+    </div>
   )
 }

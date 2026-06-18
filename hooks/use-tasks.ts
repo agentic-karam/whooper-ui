@@ -1,6 +1,8 @@
 'use client'
 
 import {
+  keepPreviousData,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -19,6 +21,7 @@ import type {
   TaskStatus,
   TaskSubmission,
 } from '@/lib/shared'
+import { MARKETPLACE_PAGE_SIZE } from '@/lib/constants'
 import { useAuthFetch } from '@/hooks/use-auth-fetch'
 import { createBrowserClient } from '@/lib/supabase/client'
 import { useOptimisticStore } from '@/stores/optimistic-store'
@@ -28,6 +31,8 @@ export const taskKeys = {
   all: ['tasks'] as const,
   lists: () => [...taskKeys.all, 'list'] as const,
   list: (filters: MarketplaceFilters) => [...taskKeys.lists(), filters] as const,
+  infinite: (filters: MarketplaceFilters) =>
+    [...taskKeys.list(filters), 'infinite'] as const,
   details: () => [...taskKeys.all, 'detail'] as const,
   detail: (id: string) => [...taskKeys.details(), id] as const,
 }
@@ -59,28 +64,31 @@ const MARKETPLACE_STATUSES: TaskStatus[] = [
   'disputed',
 ]
 
-const applyVerificationFilter = (
-  tasks: Task[],
+const TASK_SELECT =
+  '*, business:profiles!tasks_business_id_fkey(*), assigned_worker:profiles!tasks_assigned_worker_id_fkey(*)'
+
+const TASK_SELECT_WITH_VERIFIED_BUSINESS =
+  '*, business:profiles!tasks_business_id_fkey!inner(*), assigned_worker:profiles!tasks_assigned_worker_id_fkey(*)'
+
+const needsVerificationJoin = (
   level: MarketplaceFilters['verificationLevel']
+) => level === 'verified' || level === 'top'
+
+const getTaskSelect = (filters: MarketplaceFilters) =>
+  needsVerificationJoin(filters.verificationLevel)
+    ? TASK_SELECT_WITH_VERIFIED_BUSINESS
+    : TASK_SELECT
+
+const buildMarketplaceTasksQuery = (
+  filters: MarketplaceFilters,
+  options?: { from?: number; to?: number }
 ) => {
-  if (!level || level === 'all') return tasks
-
-  return tasks.filter((task) => {
-    const trustScore = task.business?.trust_score ?? 0
-    if (level === 'verified') return trustScore >= 60
-    if (level === 'top') return trustScore >= 80
-    return true
-  })
-}
-
-const fetchTasks = async (filters: MarketplaceFilters): Promise<Task[]> => {
   const supabase = createBrowserClient()
+  const select = getTaskSelect(filters)
 
   let query = supabase
     .from('tasks')
-    .select(
-      '*, business:profiles!tasks_business_id_fkey(*), assigned_worker:profiles!tasks_assigned_worker_id_fkey(*)'
-    )
+    .select(select)
     .in('status', MARKETPLACE_STATUSES)
 
   if (filters.category) {
@@ -96,6 +104,12 @@ const fetchTasks = async (filters: MarketplaceFilters): Promise<Task[]> => {
     query = query.contains('required_skills', [filters.skill])
   }
 
+  if (filters.verificationLevel === 'verified') {
+    query = query.gte('business.trust_score', 60)
+  } else if (filters.verificationLevel === 'top') {
+    query = query.gte('business.trust_score', 80)
+  }
+
   switch (filters.sortBy) {
     case 'payout':
       query = query.order('payout_amount', { ascending: false })
@@ -107,10 +121,41 @@ const fetchTasks = async (filters: MarketplaceFilters): Promise<Task[]> => {
       query = query.order('created_at', { ascending: false })
   }
 
-  const { data, error } = await query
+  if (options?.from !== undefined && options?.to !== undefined) {
+    query = query.range(options.from, options.to)
+  }
+
+  return query
+}
+
+const fetchTasks = async (filters: MarketplaceFilters): Promise<Task[]> => {
+  const { data, error } = await buildMarketplaceTasksQuery(filters)
+  if (error) throw error
+  return (data ?? []) as unknown as Task[]
+}
+
+type TasksPage = {
+  tasks: Task[]
+  nextPage: number | undefined
+}
+
+const fetchTasksPage = async (
+  filters: MarketplaceFilters,
+  pageParam: number
+): Promise<TasksPage> => {
+  const from = pageParam * MARKETPLACE_PAGE_SIZE
+  const to = from + MARKETPLACE_PAGE_SIZE - 1
+
+  const { data, error } = await buildMarketplaceTasksQuery(filters, { from, to })
   if (error) throw error
 
-  return applyVerificationFilter((data ?? []) as Task[], filters.verificationLevel)
+  const tasks = (data ?? []) as unknown as Task[]
+
+  return {
+    tasks,
+    nextPage:
+      tasks.length === MARKETPLACE_PAGE_SIZE ? pageParam + 1 : undefined,
+  }
 }
 
 const fetchTask = async (id: string): Promise<Task> => {
@@ -131,6 +176,18 @@ export const useTasks = (filters: MarketplaceFilters = {}) => {
   return useQuery({
     queryKey: taskKeys.list(filters),
     queryFn: () => fetchTasks(filters),
+  })
+}
+
+export const useInfiniteTasks = (filters: MarketplaceFilters = {}) => {
+  return useInfiniteQuery({
+    queryKey: taskKeys.infinite(filters),
+    queryFn: ({ pageParam }) => fetchTasksPage(filters, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => lastPage.nextPage,
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
+    placeholderData: keepPreviousData,
   })
 }
 

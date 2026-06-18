@@ -1,27 +1,21 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import {
-  Button,
-  Card,
-  Heading,
-  Text,
-  TextArea,
-} from 'frosted-ui'
-import { AlertTriangle, Bot, Send } from 'lucide-react'
-import { disputeSchema, type DisputeInput } from '@/lib/shared'
-import { GlassPanel } from '@/components/ui/glass-panel'
-import { cn } from '@/lib/utils'
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button, Card, Heading, Text, TextArea } from "frosted-ui";
+import { AlertTriangle, Bot, Send } from "lucide-react";
+import { disputeSchema, type DisputeInput } from "@/lib/shared";
+import { GlassPanel } from "@/components/ui/glass-panel";
+import { cn } from "@/lib/utils";
 
 type DisputePanelProps = {
-  taskId: string
-  submissionId: string
-  aiSummary?: string | null
-  onSubmit: (data: DisputeInput) => Promise<void>
-  className?: string
-}
+  taskId: string;
+  submissionId: string;
+  aiSummary?: string | null;
+  onSubmit: (data: DisputeInput) => Promise<void>;
+  className?: string;
+};
 
 export const DisputePanel = ({
   taskId,
@@ -30,8 +24,8 @@ export const DisputePanel = ({
   onSubmit,
   className,
 }: DisputePanelProps) => {
-  const [summary, setSummary] = useState(aiSummary ?? '')
-  const [isGeneratingSummary, setIsGeneratingSummary] = useState(false)
+  const [summary, setSummary] = useState(aiSummary ?? "");
+  const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
 
   const {
     register,
@@ -39,36 +33,38 @@ export const DisputePanel = ({
     formState: { errors, isSubmitting },
   } = useForm<DisputeInput>({
     resolver: zodResolver(disputeSchema),
-    defaultValues: { reason: '' },
-  })
+    defaultValues: { reason: "" },
+  });
 
   const handleGenerateSummary = async () => {
-    setIsGeneratingSummary(true)
+    setIsGeneratingSummary(true);
     try {
-      const res = await fetch('/api/ai/dispute-summary', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/ai/dispute-summary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           task_id: taskId,
           submission_id: submissionId,
-          reason: (document.getElementById('dispute-reason') as HTMLTextAreaElement)?.value ?? '',
+          reason:
+            (document.getElementById("dispute-reason") as HTMLTextAreaElement)
+              ?.value ?? "",
         }),
-      })
+      });
       if (res.ok) {
-        const data = (await res.json()) as { summary: string }
-        setSummary(data.summary)
+        const data = (await res.json()) as { summary: string };
+        setSummary(data.summary);
       }
     } finally {
-      setIsGeneratingSummary(false)
+      setIsGeneratingSummary(false);
     }
-  }
+  };
 
   const handleFormSubmit = handleSubmit(async (data) => {
-    await onSubmit(data)
-  })
+    await onSubmit(data);
+  });
 
   return (
-    <GlassPanel className={cn('max-w-xl', className)}>
+    <GlassPanel className={cn("max-w-xl", className)}>
       <div className="flex flex-col gap-6">
         <div className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-lg bg-rose-500/10">
@@ -91,13 +87,15 @@ export const DisputePanel = ({
             </Text>
             <TextArea
               id="dispute-reason"
-              {...register('reason')}
+              {...register("reason")}
               placeholder="Explain why the submission does not meet requirements…"
               rows={5}
               aria-invalid={!!errors.reason}
             />
             {errors.reason && (
-              <Text size="1" color="red">{errors.reason.message}</Text>
+              <Text size="1" color="red">
+                {errors.reason.message}
+              </Text>
             )}
           </div>
 
@@ -118,9 +116,16 @@ export const DisputePanel = ({
           </div>
 
           {summary && (
-            <Card variant="soft" size="2" className="border border-[var(--whop-orange)]/20 bg-[var(--whop-orange)]/5">
+            <Card
+              variant="soft"
+              size="2"
+              className="border border-[var(--whop-orange)]/20 bg-[var(--whop-orange)]/5"
+            >
               <div className="flex items-start gap-2">
-                <Bot className="mt-0.5 size-4 shrink-0 text-[var(--whop-orange)]" aria-hidden />
+                <Bot
+                  className="mt-0.5 size-4 shrink-0 text-[var(--whop-orange)]"
+                  aria-hidden
+                />
                 <div>
                   <Text size="2" weight="medium" className="text-white">
                     AI Dispute Summary
@@ -148,5 +153,5 @@ export const DisputePanel = ({
         </form>
       </div>
     </GlassPanel>
-  )
-}
+  );
+};
