@@ -66,6 +66,29 @@ body {
   outline-offset: 2px;
 }
 
+/* frosted-ui ships an unlayered element reset that beats Tailwind's layered utilities.
+   revert-layer hands these properties back to Tailwind. Selectors match the reset's
+   element-level specificity, so frosted-ui's own component (.fui-*) styles still win. */
+*,
+::before,
+::after {
+  border-width: revert-layer;
+  border-style: revert-layer;
+}
+
+:is(blockquote, dl, dd, h1, h2, h3, h4, h5, h6, hr, figure, p, pre, ol, ul) {
+  margin: revert-layer;
+}
+
+:is(h1, h2, h3, h4, h5, h6) {
+  font-size: revert-layer;
+  font-weight: revert-layer;
+}
+
+:is(ol, ul) {
+  padding: revert-layer;
+}
+
 /* Frosted-ui TextField/TextArea already render their own focus rings */
 .fui-TextFieldInput:focus,
 .fui-TextFieldInput:focus-visible {
@@ -293,29 +316,6 @@ html[data-a11y-enhanced-focus="true"] :focus-visible {
 }
 
 /* Landing page */
-
-/* frosted-ui ships an unlayered element reset that beats Tailwind's layered utilities;
-   revert-layer hands these properties back to Tailwind inside the landing page only. */
-:where(.landing-root) *,
-:where(.landing-root) ::before,
-:where(.landing-root) ::after {
-  border-width: revert-layer;
-  border-style: revert-layer;
-}
-
-:where(.landing-root) :is(blockquote, dl, dd, h1, h2, h3, h4, h5, h6, hr, figure, p, pre, ol, ul) {
-  margin: revert-layer;
-}
-
-:where(.landing-root) :is(h1, h2, h3, h4, h5, h6) {
-  font-size: revert-layer;
-  font-weight: revert-layer;
-}
-
-:where(.landing-root) :is(ol, ul) {
-  padding: revert-layer;
-}
-
 .landing-grid {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
