@@ -1,37 +1,28 @@
-'use client'
+import { AccessibilityShell } from "@/components/a11y";
+import { AudienceTabs } from "@/components/landing/audience-tabs";
+import { CategoryMarquee } from "@/components/landing/category-marquee";
+import { Faq } from "@/components/landing/faq";
+import { FeatureBento } from "@/components/landing/feature-bento";
+import { FinalCta } from "@/components/landing/final-cta";
+import { Hero } from "@/components/landing/hero";
+import { HowItWorks } from "@/components/landing/how-it-works";
+import { LandingFooter } from "@/components/landing/landing-footer";
+import { LandingNav } from "@/components/landing/landing-nav";
 
-import { Theme } from 'frosted-ui'
-import { ScrollHero } from '@/components/landing/ScrollHero'
-import { LandingBackground } from '@/components/landing/landing-background'
-import { HowItWorksSection } from '@/components/landing/sections/HowItWorksSection'
-import { AiReviewSection } from '@/components/landing/sections/AiReviewSection'
-import { CryptoPaymentsSection } from '@/components/landing/sections/CryptoPaymentsSection'
-import { SkillDnaSection } from '@/components/landing/sections/SkillDnaSection'
-import { LiveMarketplaceSection } from '@/components/landing/sections/LiveMarketplaceSection'
-import { FinalCtaSection } from '@/components/landing/FinalCtaSection'
-import { AccessibilityShell } from '@/components/a11y'
-import { useLenis } from '@/hooks/use-lenis'
-
-export const LandingPage = () => {
-  useLenis()
-
-  return (
-    <Theme appearance="dark" accentColor="orange" grayColor="gray">
-      <div className="relative min-h-screen bg-[#06060a] text-[var(--text-primary)]">
-        <main id="main-content" tabIndex={-1} className="relative outline-none">
-          <ScrollHero />
-          <div className="relative">
-            <LandingBackground variant="subtle" />
-            <HowItWorksSection />
-            <AiReviewSection />
-            <CryptoPaymentsSection />
-            <SkillDnaSection />
-            <LiveMarketplaceSection />
-            <FinalCtaSection />
-          </div>
-        </main>
-        <AccessibilityShell showFloatingTrigger />
-      </div>
-    </Theme>
-  )
-}
+export const LandingPage = () => (
+  <div className="landing-root relative min-h-screen overflow-x-clip bg-[#07070a] text-white">
+    <div aria-hidden className="landing-noise pointer-events-none fixed inset-0 z-[1]" />
+    <LandingNav />
+    <main id="main-content" tabIndex={-1} className="relative outline-none">
+      <Hero />
+      <CategoryMarquee />
+      <HowItWorks />
+      <FeatureBento />
+      <AudienceTabs />
+      <Faq />
+      <FinalCta />
+    </main>
+    <LandingFooter />
+    <AccessibilityShell showFloatingTrigger />
+  </div>
+);
